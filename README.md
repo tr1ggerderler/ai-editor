@@ -1,29 +1,42 @@
-# NEXUS AI
+# NEXUS AI — v0.1.0
 
-Personal Gemini-powered AI coding workspace.
+Gemini destekli kişisel masaüstü AI geliştirme alanı.
 
-This repository is being initialized with the NEXUS AI starter project. The initial version provides an Electron + React + TypeScript desktop shell, Gemini chat integration, model configuration, and editable system instructions.
+## Özellikler
 
-## Requirements
+- Electron + React + TypeScript masaüstü uygulaması
+- Gemini API ile sohbet
+- Gemini model seçimi
+- Düzenlenebilir sistem talimatları
+- Ayarların yerel cihazda saklanması
+- Koyu arayüz
 
-- Node.js 20 or newer
-- A Google Gemini API key
+## Gereksinimler
 
-## Development
+- Node.js 20 veya üzeri
+- Google AI Studio API anahtarı
+
+## Kurulum
 
 ```bash
 npm install
 npm run dev
 ```
 
-Add your Gemini API key in the application settings.
+Uygulama açıldığında **Ayarlar** bölümüne Gemini API anahtarını gir ve kaydet.
 
-## Roadmap
+## Derleme
 
-- v0.1.0: Desktop shell, Gemini chat, model selection, editable system instructions
-- v0.2.0: Agent architecture
-- v0.3.0: Code editor, project files, and terminal integration
-- v0.4.0: Persistent local memory and customization
-- v1.0.0: Full personal AI development environment
+```bash
+npm run build
+```
 
-**Note:** Gemini API model policies still apply; this application controls its own prompts, tools, and local permissions, not Google's model-side policies.
+## Yol haritası
+
+- **v0.1.0:** Masaüstü arayüzü, Gemini sohbeti, model seçimi, düzenlenebilir sistem talimatı
+- **v0.2.0:** Agent mimarisi
+- **v0.3.0:** Kod editörü, proje dosyaları ve terminal entegrasyonu
+- **v0.4.0:** Kalıcı yerel hafıza ve kişiselleştirme
+- **v1.0.0:** Tam kişisel AI geliştirme ortamı
+
+> Not: Uygulama kendi sistem talimatlarını, araçlarını ve yerel izinlerini yönetir. Gemini API modelinin Google tarafından belirlenen politikalarını devre dışı bırakamaz.
