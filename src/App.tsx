@@ -43,20 +43,49 @@ export default function App() {
       setView("settings");
       return;
     }
+
     const next = [...messages, { role: "user" as const, text }];
     setMessages(next);
     setPrompt("");
     setBusy(true);
     setError("");
     if (chatName === "Yeni sohbet") setChatName(text.slice(0, 32));
+
+    const ai = new GoogleGenAI({ apiKey: apiKey.trim() });
+    const maxAttempts = 3;
+    const retryDelays = [2000, 4000];
+    const isTemporaryError = (value: unknown) => {
+      const raw = value instanceof Error ? value.message : String(value);
+      const status = Number((value as { status?: number; code?: number })?.status ?? (value as { code?: number })?.code);
+      return [408, 429, 500, 502, 503, 504].includes(status) ||
+        /\\b(408|429|500|502|503|504)\\b|UNAVAILABLE|RESOURCE_EXHAUSTED|fetch failed|network error|temporar/i.test(raw);
+    };
+
     try {
-      const ai = new GoogleGenAI({ apiKey: apiKey.trim() });
-      const response = await ai.models.generateContent({
-        model,
-        contents: next.map(m => ({ role: m.role, parts: [{ text: m.text }] })),
-        config: { systemInstruction: rules }
-      });
-      setMessages([...next, { role: "model", text: response.text || "Model boş yanıt döndürdü." }]);
+      let response;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const request = ai.models.generateContent({
+            model,
+            contents: next.map(m => ({ role: m.role, parts: [{ text: m.text }] })),
+            config: { systemInstruction: rules }
+          });
+          response = await Promise.race([
+            request,
+            new Promise<never>((_, reject) =>
+              window.setTimeout(() => reject(new Error("İstek 45 saniyede yanıt vermedi. Gemini sunucusu yoğun olabilir.")), 45000)
+            )
+          ]);
+          break;
+        } catch (e) {
+          if (attempt >= maxAttempts || !isTemporaryError(e)) throw e;
+          setError(`Gemini geçici olarak yanıt vermiyor. ${attempt}. deneme başarısız; tekrar deneniyor...`);
+          await new Promise(resolve => window.setTimeout(resolve, retryDelays[attempt - 1]));
+        }
+      }
+
+      setMessages([...next, { role: "model", text: response?.text || "Model boş yanıt döndürdü." }]);
+      setError("");
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       setError("Gemini isteği başarısız: " + message);
