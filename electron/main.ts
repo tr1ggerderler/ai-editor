@@ -40,7 +40,7 @@ ipcMain.handle("project:open", async () => {
 });
 
 ipcMain.handle("project:create", async (_event, rawName: string) => {
-  const name = String(rawName || "").trim().replace(/[<>:"/\\|?*]/g, "-").replace(/\\s+/g, " ");
+  const name = String(rawName || "").trim().replace(/[<>:"/\\|?*]/g, "-").replace(/\s+/g, " ");
   if (!name || name === "." || name === "..") throw new Error("Geçerli bir proje adı gir.");
   const parent = await dialog.showOpenDialog({ title: "Projeyi nereye oluşturmak istiyorsun?", properties: ["openDirectory", "createDirectory"] });
   if (parent.canceled || !parent.filePaths[0]) return null;
