@@ -162,7 +162,7 @@ export default function App() {
       const raw = value instanceof Error ? value.message : String(value);
       const status = Number((value as { status?: number; code?: number })?.status ?? (value as { code?: number })?.code);
       return [408, 429, 500, 502, 503, 504].includes(status) ||
-        /\\b(408|429|500|502|503|504)\\b|UNAVAILABLE|RESOURCE_EXHAUSTED|fetch failed|network error|temporar/i.test(raw);
+        /\b(408|429|500|502|503|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|fetch failed|network error|temporar/i.test(raw);
     };
 
     try {
