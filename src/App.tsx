@@ -62,29 +62,36 @@ export default function App() {
     };
 
     try {
-      let response;
+      let responseText = "";
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        let timeoutId: number | undefined;
         try {
           const request = ai.models.generateContent({
             model,
             contents: next.map(m => ({ role: m.role, parts: [{ text: m.text }] })),
             config: { systemInstruction: rules }
           });
-          response = await Promise.race([
+          const response = await Promise.race([
             request,
-            new Promise<never>((_, reject) =>
-              window.setTimeout(() => reject(new Error("İstek 45 saniyede yanıt vermedi. Gemini sunucusu yoğun olabilir.")), 45000)
-            )
+            new Promise<never>((_, reject) => {
+              timeoutId = window.setTimeout(
+                () => reject(new Error("İstek 45 saniyede yanıt vermedi. Gemini sunucusu yoğun olabilir.")),
+                45000
+              );
+            })
           ]);
+          responseText = response.text || "Model boş yanıt döndürdü.";
           break;
         } catch (e) {
           if (attempt >= maxAttempts || !isTemporaryError(e)) throw e;
           setError(`Gemini geçici olarak yanıt vermiyor. ${attempt}. deneme başarısız; tekrar deneniyor...`);
           await new Promise(resolve => window.setTimeout(resolve, retryDelays[attempt - 1]));
+        } finally {
+          if (timeoutId !== undefined) window.clearTimeout(timeoutId);
         }
       }
 
-      setMessages([...next, { role: "model", text: response?.text || "Model boş yanıt döndürdü." }]);
+      setMessages([...next, { role: "model", text: responseText }]);
       setError("");
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
