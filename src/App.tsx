@@ -8,7 +8,7 @@ const DEFAULT_RULES = "Sen NEXUS AI adlı kişisel geliştirme asistanısın. T�
 
 export default function App() {
   const [apiKey, setApiKey] = useState(localStorage.getItem("nexus_api_key") || "");
-  const [model, setModel] = useState(localStorage.getItem("nexus_model") || "gemini-3.8-flash");
+  const [model, setModel] = useState(() => { const saved = localStorage.getItem("nexus_model"); return !saved || saved === "gemini-2.5-pro" || saved === "gemini-2.5-flash" || saved === "gemini-2.0-flash" ? "gemini-3.8-flash" : saved; });
   const [rules, setRules] = useState(localStorage.getItem("nexus_rules") || DEFAULT_RULES);
   const [view, setView] = useState<"chat" | "settings">("chat");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -87,7 +87,7 @@ export default function App() {
             <div className="settings-card">
               <div className="card-title"><KeyRound size={18}/><div><h2>Gemini API</h2><p>Google AI Studio üzerinden aldığın API anahtarını kullan.</p></div></div>
               <label>API anahtarı</label><input type="password" value={apiKey} onChange={e => setApiKey(e.target.value)} placeholder="AIza..." autoComplete="off"/>
-              <label>Model</label><select value={model} onChange={e => setModel(e.target.value)}><option value="gemini-3.8-flash">Gemini 3.8 Flash (Önerilen)</option><option value="gemini-2.5-pro">Gemini 2.5 Pro</option><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.0-flash">Gemini 2.0 Flash</option></select>
+              <label>Model</label><select value={model} onChange={e => setModel(e.target.value)}><option value="gemini-3.8-flash">Gemini 3.8 Flash</option></select>
             </div>
             <div className="settings-card">
               <div className="card-title"><Bot size={18}/><div><h2>Sistem talimatları</h2><p>Asistanın yanıt tarzını ve çalışma yaklaşımını belirle.</p></div></div>
