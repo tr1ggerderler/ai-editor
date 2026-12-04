@@ -14,17 +14,16 @@ function resolveProjectPath(target: string) {
   return resolved;
 }
 
-async function readTree(directory: string, depth = 0): Promise<TreeEntry[]> {
-  if (depth > 4) return [];
+async function readTree(directory: string): Promise<TreeEntry[]> {
   const entries = await fs.readdir(directory, { withFileTypes: true });
   const ignored = new Set(["node_modules", ".git", "dist", "dist-electron", ".next", ".vite"]);
   const result: TreeEntry[] = [];
   for (const entry of entries.sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()) || a.name.localeCompare(b.name))) {
-    if (ignored.has(entry.name) || entry.name.startsWith(".")) continue;
+    if (ignored.has(entry.name)) continue;
     const fullPath = path.join(directory, entry.name);
     const relativePath = path.relative(activeProject!, fullPath);
     if (entry.isDirectory()) {
-      result.push({ name: entry.name, path: relativePath, kind: "directory", children: await readTree(fullPath, depth + 1) });
+      result.push({ name: entry.name, path: relativePath, kind: "directory", children: await readTree(fullPath) });
     } else {
       result.push({ name: entry.name, path: relativePath, kind: "file" });
     }
