@@ -21,15 +21,28 @@ declare global {
 }
 
 function FileTree({ entries, onOpen, depth = 0 }: { entries: TreeEntry[]; onOpen: (entry: TreeEntry) => void; depth?: number }) {
-  return <div className="file-tree">{entries.map(entry => (
-    <div key={entry.path}>
-      <button className="tree-item" style={{ paddingLeft: 10 + depth * 14 }} onClick={() => entry.kind === "file" && onOpen(entry)}>
-        {entry.kind === "directory" ? <ChevronRight size={13}/> : <FileCode size={13}/>}
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  return <div className="file-tree">{entries.map(entry => {
+    const isExpanded = expanded[entry.path] ?? depth === 0;
+    return <div key={entry.path}>
+      <button
+        className={entry.kind === "directory" ? "tree-item directory-item" : "tree-item"}
+        style={{ paddingLeft: 10 + depth * 14 }}
+        onClick={() => entry.kind === "directory"
+          ? setExpanded(current => ({ ...current, [entry.path]: !isExpanded }))
+          : onOpen(entry)}
+        title={entry.path}
+      >
+        {entry.kind === "directory"
+          ? <ChevronRight className={isExpanded ? "tree-chevron expanded" : "tree-chevron"} size={13}/>
+          : <FileCode size={13}/>}
         <span>{entry.name}</span>
       </button>
-      {entry.kind === "directory" && entry.children && <FileTree entries={entry.children} onOpen={onOpen} depth={depth + 1}/>}
-    </div>
-  ))}</div>;
+      {entry.kind === "directory" && isExpanded && entry.children && (
+        <FileTree entries={entry.children} onOpen={onOpen} depth={depth + 1}/>
+      )}
+    </div>;
+  })}</div>;
 }
 
 const DEFAULT_RULES = "Sen NEXUS AI adlı kişisel geliştirme asistanısın. Türkçe, açık ve teknik olarak doğru yanıt ver. Önce kullanıcının istediğini anla; emin olmadığın teknik ayrıntıları uydurma. Dosya veya komut çalıştırdığını iddia etme.";
